@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>EHR — Ana Batumbakal | Tubal Ectopic Pregnancy</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Nunito:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0e1825;--surface:#112a42;--surface2:#163350;
+  --teal:#0ea5e9;--teal2:#38bdf8;--gold:#f59e0b;--mint:#10b981;
+  --rose:#f43f7e;--rose2:#fb7aaa;--lavender:#a78bfa;
+  --sky:#67e8f9;--amber:#fbbf24;
+  --border:rgba(14,165,233,0.2);--text:#e2f0ff;--muted:#6b95b8;--white:#fff;
+
+  /* Calgary Guide colours */
+  --cg-patho:#d6eaf8;    /* light blue = pathophysiology */
+  --cg-mech:#d5f5e3;     /* light green = mechanism */
+  --cg-sign:#a9dfbf;     /* green = sign/symptom/lab */
+  --cg-comp:#f9ebea;     /* light pink = complication */
+  --cg-title-bg:#1a252f;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);font-family:'Nunito',sans-serif;color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;z-index:0;background:
+  radial-gradient(ellipse 60% 40% at 5% 10%,rgba(14,165,233,0.07) 0%,transparent 65%),
+  radial-gradient(ellipse 50% 50% at 95% 90%,rgba(245,158,11,0.05) 0%,transparent 65%);pointer-events:none;}
+
+/* TOPBAR */
+.topbar{position:sticky;top:0;z-index:100;background:rgba(14,24,37,0.96);backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;
+  padding:0 2rem;height:60px;}
+.logo{font-family:'Playfair Display',serif;font-size:1.15rem;color:var(--teal);display:flex;align-items:center;gap:.5rem;}
+.logo span{color:var(--white);}
+.badge{background:linear-gradient(135deg,#dc2626,#9b1c1c);color:#fff;font-size:.6rem;font-weight:700;
+  padding:3px 12px;border-radius:20px;letter-spacing:.1em;text-transform:uppercase;
+  animation:pulse-b 2s ease-in-out infinite;}
+@keyframes pulse-b{0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.4);}50%{box-shadow:0 0 0 7px rgba(220,38,38,0);}}
+.tr{display:flex;align-items:center;gap:1rem;font-size:.78rem;color:var(--muted);}
+.dot{width:8px;height:8px;background:var(--teal);border-radius:50%;animation:blink 1.5s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.2;}}
+
+/* TABS */
+.tabs{position:sticky;top:60px;z-index:90;background:rgba(14,24,37,.93);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);display:flex;overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex-shrink:0;padding:.8rem 1.3rem;font-size:.72rem;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;
+  transition:all .2s;white-space:nowrap;}
+.tab:hover{color:var(--teal);}
+.tab.active{color:var(--teal);border-bottom-color:var(--teal);}
+
+/* SECTIONS */
+.sec{display:none;padding:2rem;max-width:1200px;margin:0 auto;position:relative;z-index:1;animation:fadeUp .3s ease;}
+.sec.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.sec-title{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--white);margin-bottom:.25rem;}
+.sec-title em{color:var(--teal);font-style:italic;}
+.sec-sub{font-size:.78rem;color:var(--muted);margin-bottom:1.6rem;}
+
+/* CARDS (dark theme) */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.4rem;margin-bottom:1.2rem;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--teal),var(--lavender),transparent);}
+.card-title{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--teal);margin-bottom:.9rem;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;}
+@media(max-width:720px){.g2,.g3{grid-template-columns:1fr;}}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--surface),var(--surface2));border:1px solid var(--border);
+  border-radius:16px;padding:1.5rem 2rem;display:flex;align-items:center;gap:2rem;
+  margin-bottom:1.4rem;position:relative;overflow:hidden;}
+.hero::after{content:'EP';position:absolute;right:1.5rem;top:50%;transform:translateY(-50%);
+  font-family:'Playfair Display',serif;font-size:5.5rem;color:rgba(14,165,233,.05);pointer-events:none;}
+.avatar{width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--lavender));
+  display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;
+  font-size:1.7rem;color:var(--white);font-weight:700;flex-shrink:0;box-shadow:0 0 20px rgba(14,165,233,.35);}
+.hero-info h2{font-family:'Playfair Display',serif;font-size:1.45rem;color:var(--white);}
+.hero-info p{font-size:.8rem;color:var(--muted);margin-top:.2rem;}
+.meta{display:flex;gap:1.4rem;margin-top:.55rem;flex-wrap:wrap;}
+.meta-item{font-size:.76rem;}
+.meta-item span{color:var(--muted);}
+.meta-item strong{color:var(--text);margin-left:.25rem;}
+
+/* INFO */
+.ir{display:flex;gap:.5rem;margin-bottom:.6rem;align-items:baseline;flex-wrap:wrap;}
+.il{font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);min-width:130px;}
+.iv{font-size:.88rem;color:var(--white);font-weight:600;}
+.nkda{display:inline-flex;align-items:center;gap:.4rem;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.35);color:var(--mint);padding:4px 12px;border-radius:20px;font-size:.74rem;font-weight:700;}
+.alert-box{background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.3);border-radius:10px;padding:.8rem 1rem;font-size:.78rem;color:#fca5a5;line-height:1.6;margin-top:.8rem;}
+.info-box{background:rgba(14,165,233,.07);border:1px solid rgba(14,165,233,.2);border-radius:10px;padding:.8rem 1rem;font-size:.78rem;color:var(--sky);line-height:1.6;margin-top:.8rem;}
+
+/* VITALS */
+.vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;}
+@media(max-width:620px){.vgrid{grid-template-columns:1fr 1fr;}}
+.vc{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:1rem 1.1rem;position:relative;overflow:hidden;transition:transform .2s;}
+.vc:hover{transform:translateY(-2px);}
+.vc.al{border-color:rgba(244,63,126,.45);}
+.vc.al::before{content:'';position:absolute;inset:0;background:rgba(244,63,126,.05);}
+.vc.wn{border-color:rgba(245,158,11,.35);}
+.vc.wn::before{content:'';position:absolute;inset:0;background:rgba(245,158,11,.04);}
+.vc.ok{border-color:rgba(16,185,129,.3);}
+.vc.ok::before{content:'';position:absolute;inset:0;background:rgba(16,185,129,.04);}
+.vlbl{font-size:.65rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:.35rem;}
+.vval{font-family:'JetBrains Mono',monospace;font-size:1.65rem;font-weight:600;line-height:1;}
+.vval.rv{color:var(--rose);}
+.vval.av{color:var(--amber);}
+.vval.gv{color:var(--mint);}
+.vunit{font-size:.68rem;color:var(--muted);margin-top:.2rem;}
+.vmode{font-size:.65rem;color:var(--sky);margin-top:.35rem;}
+.vflag{position:absolute;top:.55rem;right:.55rem;font-size:.55rem;text-transform:uppercase;letter-spacing:.06em;padding:2px 7px;border-radius:20px;font-weight:700;}
+.vflag.h{background:rgba(244,63,126,.2);color:var(--rose);}
+.vflag.l{background:rgba(245,158,11,.2);color:var(--amber);}
+
+/* CHIPS */
+.cg{margin-bottom:.9rem;}
+.cg-title{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--sky);margin-bottom:.5rem;padding-bottom:.3rem;border-bottom:1px solid rgba(103,232,249,.15);}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;}
+.chip{font-size:.72rem;padding:3px 11px;border-radius:20px;border:1px solid;font-weight:600;}
+.chip.on{background:rgba(16,185,129,.12);border-color:var(--mint);color:var(--mint);}
+.chip.off{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.1);color:var(--muted);}
+.chip.flag{background:rgba(244,63,126,.14);border-color:var(--rose);color:var(--rose2);}
+.chip.warn{background:rgba(245,158,11,.12);border-color:var(--amber);color:var(--amber);}
+
+/* LABS */
+.ltable{width:100%;border-collapse:collapse;font-size:.82rem;}
+.ltable th{padding:.55rem .9rem;text-align:left;font-size:.64rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--border);}
+.ltable td{padding:.7rem .9rem;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top;}
+.ltable tr:hover td{background:rgba(14,165,233,.03);}
+.ln{font-weight:600;color:var(--white);}
+.lv{font-family:'JetBrains Mono',monospace;font-weight:600;}
+.lv.H{color:var(--rose);}
+.lv.L{color:var(--amber);}
+.lv.N{color:var(--mint);}
+.ls{font-size:.6rem;text-transform:uppercase;letter-spacing:.06em;padding:2px 7px;border-radius:20px;font-weight:700;}
+.ls.H{background:rgba(244,63,126,.18);color:var(--rose);}
+.ls.L{background:rgba(245,158,11,.18);color:var(--amber);}
+.ls.N{background:rgba(16,185,129,.18);color:var(--mint);}
+.ls.C{background:rgba(167,139,250,.2);color:var(--lavender);}
+
+/* NCP */
+.ncp{width:100%;border-collapse:collapse;font-size:.78rem;}
+.ncp th{padding:.75rem .9rem;text-align:left;font-size:.63rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--border);background:rgba(14,165,233,.06);}
+.ncp td{padding:.85rem .9rem;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top;line-height:1.65;}
+.ndx{color:var(--amber);font-weight:700;}
+.ngoal{color:var(--sky);}
+.neval{color:var(--mint);}
+.bl{list-style:none;padding:0;}
+.bl li{padding:.18rem 0 .18rem 1rem;position:relative;font-size:.78rem;}
+.bl li::before{content:'›';position:absolute;left:0;color:var(--teal);font-weight:700;}
+
+/* NOTE */
+.notebox{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1.4rem;font-size:.85rem;line-height:1.85;color:var(--text);border-left:3px solid var(--teal);font-style:italic;}
+.notesig{margin-top:1.1rem;display:flex;justify-content:space-between;font-style:normal;flex-wrap:wrap;gap:.5rem;}
+.notesig span{font-size:.74rem;color:var(--muted);}
+.notesig strong{color:var(--white);}
+
+/* MED TABLE */
+.med-table{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:.8rem;}
+.med-table th{padding:.55rem .8rem;text-align:left;font-size:.63rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--border);}
+.med-table td{padding:.7rem .8rem;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top;}
+.mname{font-weight:700;color:var(--sky);}
+.mdose{font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--amber);}
+.mpurpose{color:var(--muted);font-size:.76rem;line-height:1.5;}
+
+/* PATHWAY */
+.pathway-layout{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;margin-bottom:1.2rem;}
+@media(max-width:900px){.pathway-layout{grid-template-columns:1fr;}}
+.guide-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.3rem;position:relative;overflow:hidden;}
+.guide-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--teal),var(--lavender),transparent);}
+.guide-card-title{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--teal);margin-bottom:.9rem;}
+.gtable{width:100%;border-collapse:collapse;font-size:.8rem;}
+.gtable th{padding:.6rem .8rem;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--white);background:rgba(14,165,233,.18);border:1px solid rgba(14,165,233,.25);}
+.gtable td{padding:.65rem .8rem;border:1px solid rgba(255,255,255,.07);vertical-align:top;line-height:1.6;}
+.gtable tr:nth-child(even) td{background:rgba(255,255,255,.02);}
+.gtable tr:hover td{background:rgba(14,165,233,.04);}
+.soc{font-weight:700;color:var(--lavender);font-size:.78rem;}
+.soc-yr{font-size:.68rem;color:var(--muted);margin-top:.15rem;}
+.rec{color:var(--text);font-size:.78rem;}
+.flow-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.3rem;position:relative;overflow:hidden;}
+.flow-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--teal),var(--lavender),transparent);}
+.flow-card-title{font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--teal);margin-bottom:.9rem;}
+
+/* ═══════════════════════════════════════════════
+   CALGARY GUIDE STYLE PATHOPHYSIOLOGY DIAGRAM
+═══════════════════════════════════════════════ */
+.cg-wrapper{
+  background:#f8fbff;
+  border-radius:14px;
+  padding:1.5rem;
+  overflow-x:auto;
+  box-shadow:0 4px 24px rgba(0,0,0,.25);
+}
+.cg-header{
+  margin-bottom:1.2rem;
+  padding-bottom:.8rem;
+  border-bottom:2px solid #2c3e50;
+}
+.cg-header h2{
+  font-family:'Playfair Display',serif;
+  font-size:1.3rem;
+  color:#1a252f;
+  font-weight:700;
+}
+.cg-header h2 em{font-style:italic;color:#1a6b8a;}
+.cg-legend{
+  display:flex;gap:1rem;flex-wrap:wrap;margin-top:.6rem;
+  padding:.5rem .8rem;
+  background:#f0f4f8;
+  border-radius:6px;
+  border:1px solid #d0dce8;
+}
+.cg-legend-item{display:flex;align-items:center;gap:.4rem;font-size:.72rem;font-weight:600;color:#2c3e50;}
+.cg-legend-dot{width:14px;height:14px;border-radius:3px;border:1px solid rgba(0,0,0,.15);}
+.ld-patho{background:#d6eaf8;}
+.ld-mech{background:#d5f5e3;}
+.ld-sign{background:#82e0aa;}
+.ld-comp{background:#f5cba7;}
+
+/* DIAGRAM CANVAS */
+.diagram{
+  position:relative;
+  width:1060px;
+  min-height:780px;
+  margin:0 auto;
+}
+
+/* BOX TYPES */
+.box{
+  position:absolute;
+  border-radius:6px;
+  padding:7px 10px;
+  font-size:11.5px;
+  line-height:1.4;
+  text-align:center;
+  font-family:'Nunito',sans-serif;
+  color:#1a252f;
+  font-weight:600;
+  border:1.5px solid rgba(0,0,0,.15);
+  box-shadow:0 2px 6px rgba(0,0,0,.08);
+}
+.box.patho{background:#d6eaf8;border-color:#7fb3d3;}
+.box.mech{background:#d5f5e3;border-color:#7dcea0;}
+.box.sign{background:#82e0aa;border-color:#27ae60;font-weight:700;}
+.box.comp{background:#f9c0a0;border-color:#e59866;font-weight:700;}
+.box.center{background:#fdfefe;border:2px solid #2c3e50;font-size:12px;}
+.box.title-box{background:#2c3e50;color:#fff;border-color:#1a252f;font-size:12px;}
+
+/* SVG ARROWS OVERLAY */
+.arrows-svg{
+  position:absolute;
+  top:0; left:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  overflow:visible;
+}
+
+::-webkit-scrollbar{width:6px;height:6px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(14,165,233,.3);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    Nurse<span>Care</span>&nbsp;EHR
+  </div>
+  <div class="badge">⚠ Surgical Emergency</div>
+  <div class="tr"><div class="dot"></div><span>Live Record</span><span style="color:var(--white)">Mar 18, 2026 · 14:20H</span></div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="show('patient')">👤 Patient Info</div>
+  <div class="tab" onclick="show('vitals')">📊 Vital Signs</div>
+  <div class="tab" onclick="show('assessment')">🩺 Assessment</div>
+  <div class="tab" onclick="show('lines')">💉 Lines &amp; Safety</div>
+  <div class="tab" onclick="show('cdss')">💡 CDSS</div>
+  <div class="tab" onclick="show('pathway')">🗺 Clinical Pathway</div>
+  <div class="tab" onclick="show('ncp')">📋 NCP</div>
+  <div class="tab" onclick="show('notes')">📝 Nursing Notes</div>
+</div>
+
+<!-- ═══════════════════════ 1. PATIENT INFO ═══════════════════════ -->
+<div id="tab-patient" class="sec active">
+  <div class="sec-title"><em>Patient</em> Information Header</div>
+  <div class="sec-sub">NCM 110 — Nursing Informatics Final Project · Tubal Ectopic Pregnancy</div>
+  <div class="hero">
+    <div class="avatar">AB</div>
+    <div class="hero-info">
+      <h2>Ana Batumbakal</h2>
+      <p>28-year-old Female · G2P1 · Ruptured Right Tubal Ectopic Pregnancy</p>
+      <div class="meta">
+        <div class="meta-item"><span>DOB</span><strong>06/12/1997</strong></div>
+        <div class="meta-item"><span>MRN</span><strong>2026-EP-0318</strong></div>
+        <div class="meta-item"><span>Admit</span><strong>03/18/2026</strong></div>
+        <div class="meta-item"><span>Room/Bed</span><strong>OB-ER Bay 3</strong></div>
+        <div class="meta-item"><span>Provider</span><strong>Dr. Maria Lim, OB-GYN</strong></div>
+      </div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">📋 Patient Information Header</div>
+      <div class="ir"><div class="il">Patient Name</div><div class="iv">Ana Batumbakal</div></div>
+      <div class="ir"><div class="il">DOB</div><div class="iv">06 / 12 / 1997</div></div>
+      <div class="ir"><div class="il">MRN</div><div class="iv" style="font-family:'JetBrains Mono',monospace">2026-EP-0318</div></div>
+      <div class="ir"><div class="il">Room / Bed</div><div class="iv">OB-ER Bay 3 / Bed A</div></div>
+      <div class="ir"><div class="il">Provider</div><div class="iv">Dr. Maria Lim, MD — OB-GYN</div></div>
+      <div class="ir"><div class="il">Admit Date</div><div class="iv">03 / 18 / 2026</div></div>
+      <div style="margin-top:.8rem"><div class="nkda">✓ NKDA — No Known Drug Allergies</div></div>
+      <div style="margin-top:1rem;background:rgba(14,165,233,.06);border:1px solid rgba(14,165,233,.2);border-radius:8px;padding:.9rem">
+        <div style="font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--teal);margin-bottom:.5rem;font-weight:700">Chief Complaint</div>
+        <div style="font-size:.88rem;font-style:italic;color:var(--text);line-height:1.75">"Severe sudden right lower abdominal pain, dizziness, near-syncope. Positive pregnancy test last week but no prenatal care yet."</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">👤 Demographics</div>
+      <div class="ir"><div class="il">Full Name</div><div class="iv">Ana Batumbakal</div></div>
+      <div class="ir"><div class="il">Age</div><div class="iv">28 years old</div></div>
+      <div class="ir"><div class="il">Sex</div><div class="iv">Female</div></div>
+      <div class="ir"><div class="il">Civil Status</div><div class="iv">Married</div></div>
+      <div class="ir"><div class="il">Nationality</div><div class="iv">Filipino</div></div>
+      <div class="ir"><div class="il">Religion</div><div class="iv">Roman Catholic</div></div>
+      <div class="ir"><div class="il">OB Score</div><div class="iv">G2P1 (1 prior vaginal delivery, 2020)</div></div>
+      <div class="ir"><div class="il">LMP</div><div class="iv">January 25, 2026 (AOG ≈ 7 wks 3 days)</div></div>
+      <div class="ir"><div class="il">PMH</div><div class="iv">Prior PID (2022), IUD removed 2024</div></div>
+      <div class="ir"><div class="il">Nurse-on-Duty</div><div class="iv">RN Sofia Dela Cruz</div></div>
+      <div class="alert-box">⚠ SURGICAL EMERGENCY — Ruptured ectopic pregnancy with hemoperitoneum. OR team activated at 14:18H.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ VITALS ═══════════════════════ -->
+<div id="tab-vitals" class="sec">
+  <div class="sec-title"><em>Vital Signs</em> &amp; Measurements</div>
+  <div class="sec-sub">Section I · Recorded on ER arrival at 14:15H · March 18, 2026</div>
+  <div class="vgrid">
+    <div class="vc wn"><span class="vflag l">Subnormal</span><div class="vlbl">Temperature</div><div class="vval av">36.4</div><div class="vunit">°C / 97.5°F</div><div class="vmode">☑ Oral route</div></div>
+    <div class="vc al"><span class="vflag h">Tachycardia</span><div class="vlbl">Heart Rate</div><div class="vval rv">124</div><div class="vunit">bpm — Weak, Thready</div><div class="vmode">☑ Radial · ☑ Irregular</div></div>
+    <div class="vc al"><span class="vflag h">Tachypnea</span><div class="vlbl">Resp Rate</div><div class="vval rv">28</div><div class="vunit">breaths / min</div><div class="vmode">☑ Shallow · Labored</div></div>
+    <div class="vc al"><span class="vflag l">Hypotension</span><div class="vlbl">Blood Pressure</div><div class="vval rv">82<span style="font-size:1rem">/54</span></div><div class="vunit">mmHg</div><div class="vmode">☑ Right Arm · ☑ Supine</div></div>
+    <div class="vc wn"><span class="vflag l">Borderline</span><div class="vlbl">SpO2</div><div class="vval av">95</div><div class="vunit">% → 97% on O₂ 2L/min</div><div class="vmode">☑ Room Air → Nasal Cannula</div></div>
+    <div class="vc al"><span class="vflag h">Severe Pain</span><div class="vlbl">Pain (0–10)</div><div class="vval rv">9<span style="font-size:1rem">/10</span></div><div class="vunit">NRS</div><div class="vmode">📍 RLQ · Right shoulder · Stabbing</div></div>
+  </div>
+  <div class="card" style="margin-top:1.2rem">
+    <div class="card-title">🔴 Clinical Significance</div>
+    <div style="font-size:.84rem;line-height:1.9;color:var(--text)">
+      <p>🔴 <strong style="color:var(--rose)">BP 82/54 + HR 124 bpm</strong> — Hemorrhagic shock. Shock Index = 1.51 (>1.0 = severe hemorrhage). Immediate OR required.</p>
+      <p>🟡 <strong style="color:var(--amber)">RR 28/min shallow</strong> — Compensatory tachypnea; diaphragmatic irritation from hemoperitoneum.</p>
+      <p>🔴 <strong style="color:var(--rose)">Pain 9/10 RLQ + right shoulder</strong> — Kehr's sign (+). Referred shoulder pain = diaphragmatic irritation by free blood.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ ASSESSMENT ═══════════════════════ -->
+<div id="tab-assessment" class="sec">
+  <div class="sec-title">Nursing <em>Assessment</em></div>
+  <div class="sec-sub">Section II — Systems Review · March 18, 2026 · 14:20H</div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">🧠 Neurological</div>
+      <div class="cg"><div class="cg-title">LOC</div><div class="chips"><div class="chip on">✓ Alert</div><div class="chip off">Lethargic</div><div class="chip off">Obtunded</div><div class="chip off">Comatose</div></div></div>
+      <div class="cg"><div class="cg-title">Orientation</div><div class="chips"><div class="chip on">✓ Person</div><div class="chip on">✓ Place</div><div class="chip on">✓ Time</div><div class="chip on">✓ Situation</div></div></div>
+      <div class="cg"><div class="cg-title">Pupils</div><div class="chips"><div class="chip on">✓ PERRLA</div><div class="chip on">✓ Brisk Reaction</div></div><div style="font-size:.75rem;color:var(--muted);margin-top:.3rem">L 3mm / R 3mm — Equal & reactive</div></div>
+      <div class="info-box">ℹ Patient alert but anxious, pale, diaphoretic. Verbalized: "Am I going to lose my baby?"</div>
+    </div>
+    <div class="card">
+      <div class="card-title">❤️ Cardiovascular</div>
+      <div class="cg"><div class="cg-title">Heart Sounds</div><div class="chips"><div class="chip on">✓ S1, S2 Normal</div><div class="chip off">Murmur</div><div class="chip off">Gallop</div><div class="chip off">Rub</div></div></div>
+      <div class="cg"><div class="cg-title">Edema</div><div class="chips"><div class="chip on">✓ None</div></div></div>
+      <div class="cg"><div class="cg-title">Capillary Refill</div><div class="chips"><div class="chip off">&lt; 3 sec</div><div class="chip flag">✗ &gt; 3 sec — Delayed (4 sec)</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🫁 Respiratory</div>
+      <div class="cg"><div class="cg-title">Breath Sounds</div><div class="chips"><div class="chip on">✓ Clear Bilaterally</div><div class="chip off">Crackles</div><div class="chip off">Wheezing</div></div></div>
+      <div class="cg"><div class="cg-title">Cough</div><div class="chips"><div class="chip on">✓ None</div></div></div>
+      <div class="cg"><div class="cg-title">Pattern</div><div class="chips"><div class="chip flag">Shallow</div><div class="chip flag">Rapid RR 28</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🫃 GI / GU</div>
+      <div class="cg"><div class="cg-title">Abdomen</div><div class="chips"><div class="chip flag">✗ Rigid/Board-like</div><div class="chip flag">✗ Tender RLQ</div><div class="chip flag">✗ Distended</div></div></div>
+      <div class="cg"><div class="cg-title">Bowel Sounds</div><div class="chips"><div class="chip warn">Hypoactive</div></div></div>
+      <div class="cg"><div class="cg-title">Special Signs</div><div class="chips"><div class="chip flag">✗ Rebound Tenderness (+)</div><div class="chip flag">✗ Kehr's Sign (+)</div></div></div>
+      <div class="cg"><div class="cg-title">Voiding</div><div class="chips"><div class="chip on">✓ Foley Catheter Inserted</div></div></div>
+      <div class="cg"><div class="cg-title">Vaginal</div><div class="chips"><div class="chip flag">Dark Vaginal Spotting (+)</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🩹 Integumentary (Skin)</div>
+      <div class="cg"><div class="cg-title">Color / Temp</div><div class="chips"><div class="chip flag">✗ Pale</div><div class="chip flag">✗ Diaphoretic</div><div class="chip flag">✗ Cool &amp; Clammy</div></div></div>
+      <div class="cg"><div class="cg-title">Integrity</div><div class="chips"><div class="chip on">✓ Intact</div></div></div>
+      <div class="ir"><div class="il">Braden Scale</div><div class="iv"><span style="color:var(--amber);font-family:'JetBrains Mono',monospace">18</span> <span style="font-size:.76rem;color:var(--amber)">— Mild Risk</span></div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📝 Clinical Notes</div>
+      <div style="font-size:.82rem;line-height:1.75;color:var(--text)">
+        <p style="margin-bottom:.5rem">Classic triad present: <strong>amenorrhea + acute RLQ pain + vaginal spotting</strong>.</p>
+        <p style="margin-bottom:.5rem"><strong style="color:var(--rose)">Kehr's sign (+)</strong> — referred shoulder pain = hemoperitoneum.</p>
+        <p><strong>Board-like rigidity + rebound tenderness</strong> = peritoneal irritation from tubal rupture.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ LINES & SAFETY ═══════════════════════ -->
+<div id="tab-lines" class="sec">
+  <div class="sec-title"><em>Lines, Drains</em> &amp; IV Care Plan &amp; Safety</div>
+  <div class="sec-sub">Section III — Pre-operative stabilization · March 18, 2026</div>
+  <div class="g2">
+    <div class="card">
+      <div class="card-title">💉 IV Access</div>
+      <div class="ir"><div class="il">Site 1</div><div class="iv">Right antecubital fossa — 16G</div></div>
+      <div class="ir"><div class="il">Site 2</div><div class="iv">Left forearm — 18G (second access)</div></div>
+      <div class="ir"><div class="il">Appearance</div><div class="iv" style="color:var(--mint)">✓ WNL — No redness / edema</div></div>
+      <div class="ir"><div class="il">Fluids</div><div class="iv">Lactated Ringer's @ 500 mL/hr</div></div>
+      <div class="ir"><div class="il">Drains/Tubes</div><div class="iv">☑ Foley Catheter (strict I&amp;O)</div></div>
+      <div class="alert-box">⚠ Blood type O+ — 2 units PRBC crossmatched and on hold for OR.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">🛡 IV Care Plan &amp; Safety</div>
+      <div class="cg"><div class="cg-title">Fall Risk</div><div class="chips"><div class="chip off">Low</div><div class="chip off">Moderate</div><div class="chip flag">✗ HIGH — Morse Score: 60</div></div></div>
+      <div class="cg"><div class="cg-title">Activity</div><div class="chips"><div class="chip on">✓ Strict Bedrest</div></div></div>
+      <div class="cg"><div class="cg-title">Diet</div><div class="chips"><div class="chip on">✓ NPO (Emergency Surgery)</div></div></div>
+      <div class="cg"><div class="cg-title">Pre-Op Checklist</div>
+        <div class="chips"><div class="chip on">✓ Consent</div><div class="chip on">✓ Blood X-match</div><div class="chip on">✓ Jewelry off</div><div class="chip on">✓ Skin prepped</div><div class="chip on">✓ OR notified</div><div class="chip on">✓ Anesthesia</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ 2. CDSS ═══════════════════════ -->
+<div id="tab-cdss" class="sec">
+  <div class="sec-title">Clinical Decision <em>Support System</em></div>
+  <div class="sec-sub">CDSS — Ectopic Pregnancy (Tubal) · Pathophysiology styled after Calgary Guide</div>
+
+  <!-- CALGARY GUIDE STYLE PATHOPHYSIOLOGY -->
+  <div class="cg-wrapper">
+    <div class="cg-header">
+      <h2>Ectopic Pregnancy: <em>Pathogenesis and Clinical Findings</em></h2>
+      <div class="cg-legend">
+        <div class="cg-legend-item"><div class="cg-legend-dot ld-patho"></div>Pathophysiology</div>
+        <div class="cg-legend-item"><div class="cg-legend-dot ld-mech"></div>Mechanism</div>
+        <div class="cg-legend-item"><div class="cg-legend-dot ld-sign"></div>Sign / Symptom / Lab Finding</div>
+        <div class="cg-legend-item"><div class="cg-legend-dot ld-comp"></div>Complication</div>
+      </div>
+    </div>
+
+    <div style="overflow-x:auto">
+    <div class="diagram" style="width:1060px;height:820px">
+
+      <!-- ─── SVG ARROWS (drawn first, behind boxes) ─── -->
+      <svg class="arrows-svg" viewBox="0 0 1060 820" preserveAspectRatio="none">
+        <defs>
+          <marker id="ah" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0,8 3,0 6" fill="#2c7873"/>
+          </marker>
+          <marker id="ah2" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0,8 3,0 6" fill="#1a6b8a"/>
+          </marker>
+          <marker id="ahb" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+            <polygon points="0 0,8 3,0 6" fill="#c0392b"/>
+          </marker>
+        </defs>
+        <style>
+          .arr{stroke:#2c7873;stroke-width:1.8;fill:none;marker-end:url(#ah);}
+          .arr2{stroke:#1a6b8a;stroke-width:1.8;fill:none;marker-end:url(#ah2);}
+          .arrb{stroke:#c0392b;stroke-width:2;fill:none;marker-end:url(#ahb);}
+        </style>
+
+        <!-- Risk factors → tubal scarring -->
+        <line x1="110" y1="62" x2="110" y2="90" class="arr2"/>
+        <line x1="240" y1="62" x2="240" y2="90" class="arr2"/>
+        <!-- PID → tubal scarring -->
+        <line x1="110" y1="62" x2="240" y2="90" class="arr2"/>
+        <line x1="370" y1="62" x2="240" y2="90" class="arr2"/>
+
+        <!-- Tubal scarring → central ectopic box -->
+        <line x1="240" y1="132" x2="240" y2="200" class="arr2"/>
+
+        <!-- Age>35 → risk accumulation → central -->
+        <line x1="530" y1="62" x2="530" y2="90" class="arr2"/>
+        <line x1="530" y1="132" x2="440" y2="200" class="arr2"/>
+
+        <!-- Smoking → impairment -->
+        <line x1="720" y1="32" x2="720" y2="60" class="arr2"/>
+        <line x1="720" y1="110" x2="440" y2="200" class="arr2"/>
+
+        <!-- IVF → tubal disorders -->
+        <line x1="930" y1="32" x2="930" y2="60" class="arr2"/>
+        <line x1="930" y1="110" x2="630" y2="200" class="arr2"/>
+
+        <!-- Central ectopic → left branch (tubal penetration) -->
+        <line x1="330" y1="240" x2="160" y2="300" class="arr"/>
+
+        <!-- Central ectopic → right branch (hCG) -->
+        <line x1="530" y1="240" x2="620" y2="300" class="arr2"/>
+
+        <!-- hCG → progesterone -->
+        <line x1="730" y1="340" x2="820" y2="300" class="arr2"/>
+
+        <!-- progesterone → missed period -->
+        <line x1="940" y1="314" x2="990" y2="314" class="arr2"/>
+
+        <!-- hCG → TVS finding -->
+        <line x1="670" y1="340" x2="670" y2="378" class="arr2"/>
+
+        <!-- TVS → embryo death -->
+        <line x1="670" y1="420" x2="670" y2="458" class="arr2"/>
+
+        <!-- Embryo death → sloughing -->
+        <line x1="620" y1="510" x2="570" y2="548" class="arr"/>
+
+        <!-- Embryo death → βhCG cessation -->
+        <line x1="720" y1="510" x2="770" y2="548" class="arr2"/>
+
+        <!-- Sloughing → vaginal bleeding -->
+        <line x1="540" y1="600" x2="540" y2="638" class="arr"/>
+
+        <!-- βhCG cessation → plateau -->
+        <line x1="800" y1="600" x2="800" y2="638" class="arr2"/>
+
+        <!-- Plateau → discriminatory zone -->
+        <line x1="860" y1="680" x2="910" y2="700" class="arr2"/>
+
+        <!-- Plateau → positive βhCG low rise -->
+        <line x1="750" y1="680" x2="700" y2="700" class="arr2"/>
+
+        <!-- Tubal penetration → distension -->
+        <line x1="120" y1="360" x2="120" y2="400" class="arr"/>
+
+        <!-- Tubal distension → blood extrudes -->
+        <line x1="180" y1="400" x2="300" y2="440" class="arr"/>
+
+        <!-- Tubal distension → rupture -->
+        <line x1="120" y1="460" x2="120" y2="500" class="arrb"/>
+
+        <!-- Blood extrudes → lower abd pain -->
+        <line x1="340" y1="490" x2="340" y2="528" class="arr"/>
+
+        <!-- Rupture → hemorrhage -->
+        <line x1="120" y1="560" x2="120" y2="598" class="arrb"/>
+
+        <!-- Rupture → hemoperitoneum (right) -->
+        <line x1="175" y1="530" x2="260" y2="548" class="arrb"/>
+
+        <!-- hemoperitoneum → lower abd pain (feedback) -->
+        <line x1="300" y1="570" x2="340" y2="568" class="arr"/>
+
+        <!-- hemorrhage → syncope -->
+        <line x1="80" y1="656" x2="60" y2="694" class="arrb"/>
+
+        <!-- hemorrhage → hypotension -->
+        <line x1="140" y1="656" x2="180" y2="694" class="arrb"/>
+
+        <!-- syncope + hypotension → LOC decrease -->
+        <line x1="80" y1="730" x2="120" y2="748" class="arrb"/>
+        <line x1="200" y1="730" x2="160" y2="748" class="arrb"/>
+
+        <!-- LOC decrease → Shock -->
+        <line x1="120" y1="778" x2="120" y2="796" class="arrb"/>
+      </svg>
+
+      <!-- ─── TOP ROW: RISK FACTORS ─── -->
+      <div class="box patho" style="left:20px;top:8px;width:138px">Previous<br/>ectopic pregnancy</div>
+      <div class="box patho" style="left:165px;top:8px;width:148px">Pelvic inflammatory<br/>disease (PID)</div>
+      <div class="box patho" style="left:320px;top:8px;width:110px">Endometriosis</div>
+      <div class="box patho" style="left:440px;top:8px;width:130px">Tubal surgery<br/>or disorders</div>
+      <div class="box patho" style="left:580px;top:8px;width:95px">Age &gt;35</div>
+      <div class="box patho" style="left:680px;top:8px;width:95px">Smoking</div>
+      <div class="box patho" style="left:782px;top:8px;width:120px">In vitro<br/>fertilization</div>
+
+      <!-- ROW 2: intermediate -->
+      <div class="box patho" style="left:20px;top:90px;width:138px;font-size:10.5px">Underlying tubal disorder<br/>leading to previous ectopic</div>
+      <div class="box patho" style="left:165px;top:90px;width:275px;font-size:10.5px">Tubal scarring leading to adhesions,<br/>obstruction, and alteration of tubal function</div>
+      <div class="box patho" style="left:480px;top:90px;width:140px;font-size:10.5px">Risk factor<br/>accumulation over time</div>
+      <div class="box patho" style="left:630px;top:60px;width:148px;font-size:10px">Impairment in tubal<br/>motility; impaired<br/>immunity (risk factor<br/>for PID)</div>
+      <div class="box patho" style="left:785px;top:60px;width:148px;font-size:10px">Tubal disorders<br/>leading to infertility<br/>and unknown<br/>procedural causes</div>
+
+      <!-- CENTRAL DEFINITION BOX -->
+      <div class="box center" style="left:200px;top:200px;width:300px;font-size:11px;text-align:left;padding:10px 12px">
+        <strong>Ectopic Pregnancy:</strong><br/>
+        Implantation of developing blastocyst outside the uterine cavity, most commonly in fallopian tube (other locations: interstitial &gt; cornual &gt; cervical &gt; ovarian &gt; abdominal)
+      </div>
+
+      <!-- RIGHT BRANCH: hCG pathway -->
+      <div class="box mech" style="left:580px;top:300px;width:185px;font-size:10.5px">Embryo releases human chorionic gonadotropin (β-hCG), which supports corpus luteum to continue producing progesterone</div>
+      <div class="box mech" style="left:770px;top:280px;width:170px;font-size:10.5px">Progesterone maintains the endometrial lining, preventing it from shedding</div>
+      <div class="box sign" style="left:946px;top:298px;width:104px;font-weight:700">Missed<br/>period</div>
+
+      <!-- TVS finding -->
+      <div class="box sign" style="left:565px;top:378px;width:215px;font-size:10.5px;font-weight:700">On transvaginal ultrasound: Extrauterine gestational sac with a yolk sac or embryo</div>
+
+      <!-- Embryo death -->
+      <div class="box mech" style="left:575px;top:458px;width:190px;font-size:10.5px">Embryo &amp; trophoblast death → loss of hormone support for the decidua <em>(modified endometrial lining)</em></div>
+
+      <!-- Sloughing -->
+      <div class="box mech" style="left:470px;top:548px;width:148px;font-size:10.5px">Sloughing of decidua out of the uterus through the vagina</div>
+      <!-- Vaginal bleeding -->
+      <div class="box sign" style="left:470px;top:638px;width:148px;font-weight:700;font-size:11px">Vaginal bleeding<br/>(usually in first trimester)</div>
+
+      <!-- βhCG cessation -->
+      <div class="box mech" style="left:726px;top:548px;width:160px;font-size:10.5px">Cessation of human chorionic gonadotropin (β-hCG) release from embryo</div>
+
+      <!-- βhCG plateau -->
+      <div class="box sign" style="left:726px;top:638px;width:160px;font-size:11px;font-weight:700">β-hCG plateaus<br/>or decreases</div>
+
+      <!-- Sub-findings -->
+      <div class="box mech" style="left:600px;top:700px;width:128px;font-size:10px">Positive β-hCG, but rising &lt;35% over 2 days</div>
+      <div class="box sign" style="left:736px;top:700px;width:158px;font-size:10px;font-weight:700">Discriminatory zone:<br/>β-hCG &gt;2000 +<br/>absence of<br/>intrauterine pregnancy</div>
+
+      <!-- LEFT BRANCH: tubal penetration -->
+      <div class="box patho" style="left:20px;top:300px;width:130px;font-size:10.5px">Penetration of ovum into muscular wall of fallopian tube</div>
+
+      <!-- Pregnancy cannot survive -->
+      <div class="box mech" style="left:190px;top:300px;width:160px;font-size:10.5px">Pregnancy cannot survive without the uterine endometrium</div>
+
+      <!-- Maternal blood extrudes -->
+      <div class="box mech" style="left:260px;top:360px;width:165px;font-size:10.5px">Maternal blood extrudes through fimbriae of fallopian tubes and into peritoneal cavity</div>
+
+      <!-- Tubal distension → rupture -->
+      <div class="box patho" style="left:20px;top:400px;width:130px;font-size:10.5px">Tubal distension<br/>→ Tubal rupture</div>
+
+      <!-- Lower abd pain -->
+      <div class="box sign" style="left:245px;top:528px;width:185px;font-weight:700;font-size:11px">Lower abdominal pain<br/>(including peritonitis in<br/>cases of hemoperitoneum)</div>
+
+      <!-- Tubal rupture label -->
+      <div class="box comp" style="left:20px;top:500px;width:140px;font-size:11px;font-weight:700">Tubal Rupture</div>
+
+      <!-- Hemoperitoneum -->
+      <div class="box mech" style="left:195px;top:548px;width:140px;font-size:10.5px">Hemoperitoneum<br/><em>(blood in the<br/>peritoneal cavity)</em></div>
+
+      <!-- Intra-abdominal hemorrhage -->
+      <div class="box comp" style="left:20px;top:598px;width:150px;font-weight:700;font-size:11px">Intra-abdominal<br/>hemorrhage</div>
+
+      <!-- Syncope + Hypotension -->
+      <div class="box comp" style="left:10px;top:694px;width:95px;font-weight:700">Syncope</div>
+      <div class="box comp" style="left:118px;top:694px;width:105px;font-weight:700">Hypotension</div>
+
+      <!-- Level of consciousness -->
+      <div class="box comp" style="left:30px;top:748px;width:200px;font-weight:700">↓ Level of consciousness</div>
+
+      <!-- SHOCK -->
+      <div class="box comp" style="left:65px;top:796px;width:120px;font-weight:700;font-size:13px;background:#e74c3c;color:#fff;border-color:#c0392b">Shock</div>
+
+    </div>
+    </div>
+  </div>
+
+  <!-- S/SX -->
+  <div class="card" style="margin-top:1.4rem">
+    <div class="card-title">🚨 Signs &amp; Symptoms</div>
+    <div style="background:rgba(14,165,233,.08);border:1px solid rgba(14,165,233,.2);border-radius:8px;padding:.75rem 1rem;margin-bottom:.9rem;font-size:.85rem;font-weight:700;color:var(--sky);text-align:center">
+      CLASSIC TRIAD:&nbsp;&nbsp; Amenorrhea &nbsp;+&nbsp; Unilateral Pelvic Pain &nbsp;+&nbsp; Vaginal Spotting
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:.65rem">
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:.8rem;text-align:center"><div style="font-size:1.3rem;margin-bottom:.25rem">⚡</div><div style="font-size:.72rem;font-weight:700;color:var(--white)">Sudden Pelvic Pain</div><div style="font-size:.65rem;color:var(--muted);margin-top:.18rem">Sharp, unilateral RLQ</div></div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:.8rem;text-align:center"><div style="font-size:1.3rem;margin-bottom:.25rem">🩸</div><div style="font-size:.72rem;font-weight:700;color:var(--white)">Amenorrhea</div><div style="font-size:.65rem;color:var(--muted);margin-top:.18rem">Missed period; (+) hCG</div></div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:.8rem;text-align:center"><div style="font-size:1.3rem;margin-bottom:.25rem">💧</div><div style="font-size:.72rem;font-weight:700;color:var(--white)">Vaginal Spotting</div><div style="font-size:.65rem;color:var(--muted);margin-top:.18rem">Dark, scanty</div></div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:.8rem;text-align:center"><div style="font-size:1.3rem;margin-bottom:.25rem">💪</div><div style="font-size:.72rem;font-weight:700;color:var(--white)">Kehr's Sign (+)</div><div style="font-size:.65rem;color:var(--muted);margin-top:.18rem">Right shoulder referred pain</div></div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:.8rem;text-align:center"><div style="font-size:1.3rem;margin-bottom:.25rem">📉</div><div style="font-size:.72rem;font-weight:700;color:var(--white)">Hypotension</div><div style="font-size:.65rem;color:var(--muted);margin-top:.18rem">BP drop, hemorrhagic shock</div></div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:.8rem;text-align:center"><div style="font-size:1.3rem;margin-bottom:.25rem">🫀</div><div style="font-size:.72rem;font-weight:700;color:var(--white)">Tachycardia</div><div style="font-size:.65rem;color:var(--muted);margin-top:.18rem">Compensatory HR >100</div></div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:.8rem;text-align:center"><div style="font-size:1.3rem;margin-bottom:.25rem">😰</div><div style="font-size:.72rem;font-weight:700;color:var(--white)">Pale &amp; Diaphoretic</div><div style="font-size:.65rem;color:var(--muted);margin-top:.18rem">Cold, clammy skin</div></div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:.8rem;text-align:center"><div style="font-size:1.3rem;margin-bottom:.25rem">🔥</div><div style="font-size:.72rem;font-weight:700;color:var(--white)">Rebound Tenderness</div><div style="font-size:.65rem;color:var(--muted);margin-top:.18rem">Peritoneal irritation</div></div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:.8rem;text-align:center"><div style="font-size:1.3rem;margin-bottom:.25rem">🤢</div><div style="font-size:.72rem;font-weight:700;color:var(--white)">Nausea / Syncope</div><div style="font-size:.65rem;color:var(--muted);margin-top:.18rem">Vagal; dizziness from loss</div></div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:.8rem;text-align:center"><div style="font-size:1.3rem;margin-bottom:.25rem">📺</div><div style="font-size:.72rem;font-weight:700;color:var(--white)">Empty Uterus (TVS)</div><div style="font-size:.65rem;color:var(--muted);margin-top:.18rem">No IUP despite (+) hCG</div></div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:.8rem;text-align:center"><div style="font-size:1.3rem;margin-bottom:.25rem">🏥</div><div style="font-size:.72rem;font-weight:700;color:var(--white)">Cervical Motion Tender</div><div style="font-size:.65rem;color:var(--muted);margin-top:.18rem">Chandelier sign (+)</div></div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:.8rem;text-align:center"><div style="font-size:1.3rem;margin-bottom:.25rem">📊</div><div style="font-size:.72rem;font-weight:700;color:var(--white)">Low Progesterone</div><div style="font-size:.65rem;color:var(--muted);margin-top:.18rem">&lt;5 ng/mL = non-viable</div></div>
+    </div>
+  </div>
+
+  <!-- MEDICATIONS -->
+  <div class="card">
+    <div class="card-title">💊 Medical Interventions &amp; Medications</div>
+    <table class="med-table">
+      <thead><tr><th>Medication / Intervention</th><th>Dose / Route</th><th>Purpose / Rationale</th></tr></thead>
+      <tbody>
+        <tr><td class="mname">Emergency Laparoscopy / Laparotomy</td><td class="mdose">Surgical — STAT</td><td class="mpurpose">Definitive treatment. Salpingectomy stops hemorrhage.</td></tr>
+        <tr><td class="mname">Lactated Ringer's / 0.9% NS</td><td class="mdose">500–1000 mL/hr IV</td><td class="mpurpose">Rapid volume resuscitation via 2 large-bore IVs.</td></tr>
+        <tr><td class="mname">Packed Red Blood Cells (PRBC)</td><td class="mdose">2 units IV PRN / intra-op</td><td class="mpurpose">Restores O₂-carrying capacity if Hgb &lt;8 g/dL.</td></tr>
+        <tr><td class="mname">Methotrexate (MTX)</td><td class="mdose">50 mg/m² IM — UNRUPTURED only</td><td class="mpurpose"><strong style="color:var(--rose)">CONTRAINDICATED</strong> in Ana's case — ruptured + fetal pole visible.</td></tr>
+        <tr><td class="mname">Cefazolin (Ancef)</td><td class="mdose">1–2 g IV pre-op</td><td class="mpurpose">Pre-operative antibiotic prophylaxis.</td></tr>
+        <tr><td class="mname">Morphine Sulfate</td><td class="mdose">2–4 mg IV q4h PRN</td><td class="mpurpose">Opioid analgesic for severe acute abdominal pain.</td></tr>
+        <tr><td class="mname">Ondansetron (Zofran)</td><td class="mdose">4 mg IV q8h PRN</td><td class="mpurpose">Antiemetic for nausea from peritoneal irritation.</td></tr>
+        <tr><td class="mname">Oxygen Therapy</td><td class="mdose">2 L/min via nasal cannula</td><td class="mpurpose">Maintains SpO₂ ≥ 95%; compensates for anemia.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════ 3. CLINICAL PATHWAY ═══════════════════════ -->
+<div id="tab-pathway" class="sec">
+  <div class="sec-title">Clinical <em>Pathway</em> &amp; Guideline</div>
+  <div class="sec-sub">Evidence-based management · Original content · Ruptured Tubal Ectopic Pregnancy</div>
+  <div class="pathway-layout">
+    <div class="guide-card">
+      <div class="guide-card-title">📋 Guidelines from Professional Societies</div>
+      <table class="gtable">
+        <thead><tr><th>Professional Society &amp; Year</th><th>Recommendation</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><div class="soc">ACOG (American College of OB-GYN)</div><div class="soc-yr">Practice Bulletin, 2018</div></td>
+            <td class="rec">Surgical treatment (salpingectomy) is recommended for hemodynamically unstable patients with ruptured ectopic pregnancy. MTX only for unruptured, stable cases meeting strict criteria.</td>
+          </tr>
+          <tr>
+            <td><div class="soc">RCOG (Royal College of OB-GYN)</div><div class="soc-yr">Green-top Guideline, 2016</div></td>
+            <td class="rec">Laparoscopic salpingectomy is the preferred approach. Medical management with MTX may be offered when β-hCG &lt;5,000 mIU/mL, no fetal cardiac activity, and patient is stable.</td>
+          </tr>
+          <tr>
+            <td><div class="soc">SOGC (Society of OB-GYN Canada)</div><div class="soc-yr">Clinical Practice Guideline, 2015</div></td>
+            <td class="rec">All women of reproductive age with pelvic pain and (+) pregnancy test should be evaluated for ectopic pregnancy. Urgent surgery is mandatory when rupture or clinical instability is present.</td>
+          </tr>
+          <tr>
+            <td><div class="soc">WHO</div><div class="soc-yr">2012</div></td>
+            <td class="rec">Early diagnosis and timely surgical or medical management is critical to reduce first-trimester maternal mortality. TVS + serum β-hCG is the gold standard diagnostic approach.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="flow-card">
+      <div class="flow-card-title">🗺 Clinical Pathway Flowchart</div>
+      <svg viewBox="0 0 340 570" style="width:100%;height:auto" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="fa" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="rgba(14,165,233,.7)"/></marker>
+          <marker id="fr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#f43f7e"/></marker>
+          <marker id="fg" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0,8 3,0 6" fill="#10b981"/></marker>
+        </defs>
+        <line x1="170" y1="44" x2="170" y2="60" stroke="rgba(14,165,233,.7)" stroke-width="1.5" marker-end="url(#fa)"/>
+        <line x1="170" y1="96" x2="170" y2="112" stroke="rgba(14,165,233,.7)" stroke-width="1.5" marker-end="url(#fa)"/>
+        <line x1="170" y1="164" x2="170" y2="182" stroke="#f43f7e" stroke-width="2" marker-end="url(#fr)"/>
+        <line x1="170" y1="220" x2="170" y2="236" stroke="rgba(14,165,233,.7)" stroke-width="1.5" marker-end="url(#fa)"/>
+        <line x1="170" y1="272" x2="170" y2="288" stroke="#f43f7e" stroke-width="2" marker-end="url(#fr)"/>
+        <line x1="170" y1="326" x2="170" y2="342" stroke="#f43f7e" stroke-width="2" marker-end="url(#fr)"/>
+        <line x1="170" y1="380" x2="170" y2="396" stroke="rgba(14,165,233,.7)" stroke-width="1.5" marker-end="url(#fa)"/>
+        <line x1="170" y1="434" x2="170" y2="450" stroke="rgba(14,165,233,.7)" stroke-width="1.5" marker-end="url(#fa)"/>
+        <line x1="170" y1="486" x2="170" y2="502" stroke="rgba(14,165,233,.7)" stroke-width="1.5" marker-end="url(#fa)"/>
+        <text x="150" y="178" font-family="Nunito,sans-serif" font-size="8" fill="#f43f7e">NO/UNSTABLE</text>
+        <!-- Boxes -->
+        <rect x="85" y="8" width="170" height="36" rx="6" fill="#0c2e3d" stroke="#0ea5e9" stroke-width="2"/>
+        <text x="170" y="22" font-family="Nunito,sans-serif" font-size="9" fill="#e2f0ff" text-anchor="middle" font-weight="700">Patient enters ER</text>
+        <text x="170" y="34" font-family="Nunito,sans-serif" font-size="8.5" fill="#94b8cc" text-anchor="middle">Suspected Ectopic Pregnancy</text>
+        <rect x="75" y="60" width="190" height="36" rx="6" fill="#112a42" stroke="rgba(14,165,233,.4)" stroke-width="1.5"/>
+        <text x="170" y="74" font-family="Nunito,sans-serif" font-size="8.5" fill="#e2f0ff" text-anchor="middle">Rapid Assessment: VS · hCG</text>
+        <text x="170" y="86" font-family="Nunito,sans-serif" font-size="8.5" fill="#94b8cc" text-anchor="middle">Activate OB-GYN · STAT labs</text>
+        <polygon points="170,112 280,138 170,164 60,138" fill="#1a1a3e" stroke="rgba(167,139,250,.6)" stroke-width="1.5"/>
+        <text x="170" y="134" font-family="Nunito,sans-serif" font-size="8.5" fill="#e2f0ff" text-anchor="middle" font-weight="700">Hemodynamically STABLE?</text>
+        <rect x="70" y="182" width="200" height="38" rx="6" fill="#2e0d0d" stroke="#f43f7e" stroke-width="2"/>
+        <text x="170" y="196" font-family="Nunito,sans-serif" font-size="8.5" fill="#fca5a5" text-anchor="middle" font-weight="700">⚠ UNSTABLE — RUPTURED</text>
+        <text x="170" y="208" font-family="Nunito,sans-serif" font-size="8" fill="#e2f0ff" text-anchor="middle">2 IVs · LR bolus · O₂ · Foley · PRBC</text>
+        <rect x="75" y="236" width="190" height="36" rx="6" fill="#1a1a3e" stroke="rgba(167,139,250,.5)" stroke-width="1.5"/>
+        <text x="170" y="250" font-family="Nunito,sans-serif" font-size="8.5" fill="#e2f0ff" text-anchor="middle">TVS confirms hemoperitoneum</text>
+        <text x="170" y="262" font-family="Nunito,sans-serif" font-size="8" fill="#94b8cc" text-anchor="middle">+ empty uterus + adnexal mass</text>
+        <rect x="70" y="288" width="200" height="38" rx="6" fill="#112a42" stroke="rgba(14,165,233,.4)" stroke-width="1.5"/>
+        <text x="170" y="302" font-family="Nunito,sans-serif" font-size="8.5" fill="#e2f0ff" text-anchor="middle">OR Prep: Consent · NPO · Cefazolin</text>
+        <text x="170" y="314" font-family="Nunito,sans-serif" font-size="8" fill="#94b8cc" text-anchor="middle">Anesthesia · Skin prep · Crossmatch</text>
+        <rect x="65" y="342" width="210" height="38" rx="6" fill="#2e0d0d" stroke="#f43f7e" stroke-width="2"/>
+        <text x="170" y="356" font-family="Nunito,sans-serif" font-size="8.5" fill="#fca5a5" text-anchor="middle" font-weight="700">🔴 EMERGENCY LAPAROSCOPY</text>
+        <text x="170" y="368" font-family="Nunito,sans-serif" font-size="8" fill="#e2f0ff" text-anchor="middle">Salpingectomy · Hemostasis · Irrigate</text>
+        <rect x="75" y="396" width="190" height="38" rx="6" fill="#0d2e1e" stroke="#10b981" stroke-width="1.5"/>
+        <text x="170" y="410" font-family="Nunito,sans-serif" font-size="8.5" fill="#e2f0ff" text-anchor="middle">Post-op PACU: VS q1h · Pain mgmt</text>
+        <text x="170" y="422" font-family="Nunito,sans-serif" font-size="8" fill="#94b8cc" text-anchor="middle">CBC · Foley UO · Incision check</text>
+        <rect x="75" y="450" width="190" height="36" rx="6" fill="#112a42" stroke="rgba(14,165,233,.4)" stroke-width="1.5"/>
+        <text x="170" y="464" font-family="Nunito,sans-serif" font-size="8.5" fill="#e2f0ff" text-anchor="middle">Transfer to OB Ward</text>
+        <text x="170" y="476" font-family="Nunito,sans-serif" font-size="8" fill="#94b8cc" text-anchor="middle">Continue monitoring · Advance diet</text>
+        <rect x="75" y="502" width="190" height="60" rx="6" fill="#2e1a00" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="170" y="516" font-family="Nunito,sans-serif" font-size="8.5" fill="#fcd34d" text-anchor="middle" font-weight="700">Discharge Planning</text>
+        <text x="170" y="528" font-family="Nunito,sans-serif" font-size="7.5" fill="#e2f0ff" text-anchor="middle">Wound care · β-hCG weekly follow-up</text>
+        <text x="170" y="540" font-family="Nunito,sans-serif" font-size="7.5" fill="#e2f0ff" text-anchor="middle">Fertility counseling · Grief support</text>
+        <text x="170" y="552" font-family="Nunito,sans-serif" font-size="7.5" fill="#e2f0ff" text-anchor="middle">OB follow-up in 1 week</text>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ 4. NCP ═══════════════════════ -->
+<div id="tab-ncp" class="sec">
+  <div class="sec-title">Nursing <em>Care Plan</em></div>
+  <div class="sec-sub">NCP — Ruptured Tubal Ectopic Pregnancy · Patient: Ana Batumbakal</div>
+  <div class="card">
+    <div class="card-title">📋 Nursing Care Plan</div>
+    <div style="overflow-x:auto">
+    <table class="ncp">
+      <thead><tr>
+        <th style="min-width:150px">Assessment / Cues</th>
+        <th style="min-width:180px">Nursing Diagnosis</th>
+        <th style="min-width:150px">Patient Goal / Outcome</th>
+        <th style="min-width:280px">Nursing Interventions &amp; Rationale</th>
+        <th style="min-width:138px">Evaluation</th>
+      </tr></thead>
+      <tbody>
+        <tr>
+          <td style="font-size:.78rem">BP 82/54, HR 124 (thready), Hgb 8.2 g/dL, Hct 25%, pale, diaphoretic, CRT >3 sec, large hemoperitoneum on TVS</td>
+          <td><div class="ndx">Deficient Fluid Volume (Hemorrhagic)</div><div style="font-size:.72rem;color:var(--muted);margin-top:.3rem">r/t intraperitoneal hemorrhage from ruptured ectopic pregnancy AEB hypotension, tachycardia, low Hgb</div></td>
+          <td><div class="ngoal">Within 30 mins, BP ≥ 90/60, HR &lt;110, UO ≥ 0.5 mL/kg/hr, improved perfusion before OR transfer.</div></td>
+          <td><ul class="bl">
+            <li>2 large-bore IVs; LR @ 500 mL/hr — rapid volume resuscitation</li>
+            <li>Monitor VS q15min — detect deterioration early</li>
+            <li>Transfuse PRBC if Hgb &lt;8 — restores O₂ capacity</li>
+            <li>Strict bedrest / Trendelenburg — improves cerebral perfusion</li>
+            <li>Foley UO q30min — reflects renal perfusion</li>
+            <li>Prepare OR STAT — surgery = definitive hemorrhage control</li>
+          </ul></td>
+          <td><div class="neval">(Must reflect patient goal)<br/><br/>After 30 min: BP 94/62, HR 112, UO 35 mL/hr. Goal partially met. Transferred to OR.</div></td>
+        </tr>
+        <tr>
+          <td style="font-size:.78rem">Pain 9/10, sharp RLQ, rigid abdomen, rebound tenderness (+), Kehr's sign (+), guarding on palpation</td>
+          <td><div class="ndx">Acute Pain</div><div style="font-size:.72rem;color:var(--muted);margin-top:.3rem">r/t tubal rupture and peritoneal irritation AEB pain 9/10, positive peritoneal signs</div></td>
+          <td><div class="ngoal">Within 1 hr, pain ≤ 4/10 with reduced guarding. Post-op: pain ≤ 3/10 within 24 hrs.</div></td>
+          <td><ul class="bl">
+            <li>Assess pain NRS q1h — objective baseline</li>
+            <li>Morphine 2–4 mg IV as ordered — opioid for severe acute pain</li>
+            <li>Supine, knees flexed — reduces abdominal tension</li>
+            <li>Explain all procedures — reduces anxiety that amplifies pain</li>
+            <li>Ondansetron PRN — prevents vomiting that worsens pain</li>
+            <li>Post-op: transition to oral analgesics; monitor incision</li>
+          </ul></td>
+          <td><div class="neval">(Must reflect patient goal)<br/><br/>After Morphine 4mg IV: pain 5/10. Post-op Day 1: 2/10 on oral analgesics. Goal MET.</div></td>
+        </tr>
+        <tr>
+          <td style="font-size:.78rem">Verbalized "Am I going to lose my baby?", crying, anxious, sudden diagnosis, no prior prenatal care, husband not present</td>
+          <td><div class="ndx">Anticipatory Grieving / Anxiety</div><div style="font-size:.72rem;color:var(--muted);margin-top:.3rem">r/t unexpected pregnancy loss and surgical emergency AEB verbalized fear, tearfulness</div></td>
+          <td><div class="ngoal">Before OR, patient verbalizes understanding of diagnosis and plan, and identifies ≥1 support person.</div></td>
+          <td><ul class="bl">
+            <li>Therapeutic communication — calm tone, eye level — builds trust</li>
+            <li>Explain diagnosis in simple terms — reduces fear of unknown</li>
+            <li>Acknowledge grief: "Your feelings are valid" — validates emotions</li>
+            <li>Facilitate contact with husband — social support reduces anxiety</li>
+            <li>Reassure: "Surgery is to save your life" — reframes focus</li>
+            <li>Post-op: Refer to OB social worker for grief counseling</li>
+          </ul></td>
+          <td><div class="neval">(Must reflect patient goal)<br/><br/>Patient verbalized understanding; consented to surgery. Husband arrived before OR. Goal MET.</div></td>
+        </tr>
+        <tr>
+          <td style="font-size:.78rem">Post-op laparoscopic salpingectomy, abdominal incisions, general anesthesia, Hgb 8.2 g/dL, compromised immunity</td>
+          <td><div class="ndx">Risk for Infection (Post-op)</div><div style="font-size:.72rem;color:var(--muted);margin-top:.3rem">r/t surgical procedure and pre-existing anemia AEB impaired immunity and open surgical sites</div></td>
+          <td><div class="ngoal">Patient remains afebrile (T &lt;37.5°C) with no signs of surgical site infection throughout hospital stay.</div></td>
+          <td><ul class="bl">
+            <li>Monitor temp q4h and WBC trend — early detection of infection</li>
+            <li>Inspect incisions q8h for redness, discharge — early wound assessment</li>
+            <li>Strict aseptic technique during wound care — prevents pathogens</li>
+            <li>Pre-op Cefazolin administered — prophylactic reduces SSI risk</li>
+            <li>Encourage deep breathing and early ambulation — prevents complications</li>
+            <li>Adequate nutrition and hydration — supports immune function</li>
+          </ul></td>
+          <td><div class="neval">(Must reflect patient goal)<br/><br/>Post-op Day 2: T 37.1°C, WBC trending down, incisions clean and dry. Goal MET.</div></td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ NURSING NOTES ═══════════════════════ -->
+<div id="tab-notes" class="sec">
+  <div class="sec-title">Nursing <em>Notes</em></div>
+  <div class="sec-sub">Section V — Narrative Documentation · Focus: Change in status, response to interventions</div>
+  <div class="card">
+    <div class="card-title">📝 Admission Note — 14:20H</div>
+    <div class="notebox">
+      Patient Ana Batumbakal, 28-year-old married Filipino female, G2P1, presented to OB-ER Bay 3 on March 18, 2026 at 14:10H via ambulance. Alert, oriented x4, but visibly distressed, pale, and diaphoretic. Sudden onset RLQ pain 9/10 (stabbing, 2 hrs), right shoulder referral, near-syncope. LMP January 25, 2026 (AOG ~7 wks 3 days). Positive home pregnancy test, no prenatal care. PMH: PID 2022, IUD removed 2024.
+      <br/><br/>
+      VS: T 36.4°C, HR 124 bpm (weak, thready), RR 28/min (shallow), BP 82/54 mmHg, SpO₂ 95% RA → 97% on O₂ 2L NC. Shock Index: 1.51. Abdomen: rigid, board-like, rebound (+), Kehr's sign (+). Urine hCG: POSITIVE. Dark vaginal spotting noted. Two large-bore IVs (16G R antecubital, 18G L forearm). LR 500 mL/hr. Labs: Hgb 8.2, Hct 25%, β-hCG 4,820 mIU/mL, type O+. TVS: empty uterus, 3.2 cm right adnexal mass with fetal pole, large free fluid. Ruptured right tubal ectopic confirmed.
+      <br/><br/>
+      Dr. Lim at bedside. Emergency laparoscopy ordered STAT. Consent obtained. Patient stated: "Am I going to lose my baby?" — therapeutic communication provided. Husband contacted. OR notified 14:18H. Patient transferred to OR 14:35H.
+      <div class="notesig">
+        <span>Nurse Signature: <strong>RN Sofia Dela Cruz</strong></span>
+        <span>Date / Time: <strong>March 18, 2026 · 14:20H</strong></span>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:1.2rem">
+    <div class="card-title">📝 Post-Operative Note — 18:45H (PACU)</div>
+    <div class="notebox">
+      Returned from OR 17:50H following emergency laparoscopic right salpingectomy (~1 hr 10 min). EBL ~900 mL, 1 unit PRBC intra-op. Hemoperitoneum ~800 mL evacuated. Extubated uneventfully. VS: T 36.8°C, HR 98, RR 18, BP 106/70, SpO₂ 98%. Pain 4/10. Incision sites clean and dry. UO 40 mL/hr. Morphine 2mg IV given — relief to 4/10. Husband present. Patient stated: "I understand. I need to be strong." Grief counseling referral placed. Post-op orders noted and carried out.
+      <div class="notesig">
+        <span>Nurse Signature: <strong>RN Sofia Dela Cruz</strong></span>
+        <span>Date / Time: <strong>March 18, 2026 · 18:45H</strong></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function show(name){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
